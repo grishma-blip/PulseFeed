@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: investerr-deployment
+  labels:
+    app: investerr
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: investerr
+  template:
+    metadata:
+      labels:
+        app: investerr
+    spec:
+      containers:
+      - name: investerr-app
+        image: investerr/investerr-analytics:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 80
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+          requests:
+            cpu: "250m"
+            memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: investerr-service
+spec:
+  selector:
+    app: investerr
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: LoadBalancer
